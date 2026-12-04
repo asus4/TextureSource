@@ -142,6 +142,14 @@ namespace TextureSource
             if (webCamTexture != null)
             {
                 webCamTexture.Stop();
+                if (Application.isPlaying)
+                {
+                    Destroy(webCamTexture);
+                }
+                else
+                {
+                    DestroyImmediate(webCamTexture);
+                }
                 webCamTexture = null;
             }
             lastUpdatedFrame = -1;
