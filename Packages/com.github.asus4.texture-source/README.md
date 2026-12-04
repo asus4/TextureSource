@@ -57,7 +57,7 @@ Add the following setting to `Packages/manifest.json`
     }
   ],
   "dependencies": {
-    "com.github.asus4.texture-source": "0.3.5",
+    "com.github.asus4.texture-source": "0.3.7",
     ...// other dependencies
   }
 }
@@ -77,7 +77,7 @@ Currently provides the following sources:
 
 ### WebCam Texture Source
 
-Includes collecting device rotation.
+Includes correcting device rotation.
 
 ![webcam-texture-source](https://github.com/asus4/TextureSource/assets/357497/407f7372-b214-4ba9-9093-2b39755b905b)
 
