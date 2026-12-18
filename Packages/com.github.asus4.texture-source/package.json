@@ -3,7 +3,7 @@
   "version": "0.3.7",
   "displayName": "TextureSource",
   "description": "Simplify WebCamera and test video handling for using Computer Vision in Unity",
-  "unity": "2020.3",
+  "unity": "6000.3",
   "unityRelease": "0f1",
   "keywords": [
     "unity",
@@ -22,6 +22,7 @@
     "url": "https://github.com/asus4"
   },
   "dependencies": {
+    "com.unity.modules.imageconversion": "1.0.0",
     "com.unity.modules.video": "1.0.0"
   }
 }

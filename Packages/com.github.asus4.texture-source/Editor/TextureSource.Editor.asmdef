@@ -1,0 +1,25 @@
+{
+    "name": "TextureSource.Editor",
+    "rootNamespace": "",
+    "references": [
+        "TextureSource",
+        "Unity.Pipeline.Attributes"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.pipeline",
+            "expression": "1.0.0",
+            "define": "TEXTURE_SOURCE_PIPELINE"
+        }
+    ],
+    "noEngineReferences": false
+}

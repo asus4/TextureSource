@@ -108,6 +108,23 @@ Provides AR camera texture access. It supports both ARCore/ARKit.
 
 ![ar-foundation-texture-source](https://github.com/asus4/TextureSource/assets/357497/5ac82a8a-0554-41a2-b9ef-c03ebd60c6ff)
 
+### Multi Texture Source
+
+Switches between several sources. Call `Next()` or `Select(index)`, or show an image file with `ShowImage()`.
+
+With the [Unity Pipeline](https://docs.unity3d.com/Packages/com.unity.pipeline@latest) package (`com.unity.pipeline`), AI agents can control it from the command line:
+
+```bash
+unity command texture_source list                    # sources, the active one, and the texture size
+unity command texture_source select --index 1        # play another source
+unity command texture_source next
+unity command texture_source get_settings            # settings of the active source as JSON
+unity command texture_source set_settings --settings '{"resolution":{"x":640,"y":480}}'
+unity command texture_source show_image --path test.png
+unity command texture_source clear_image
+unity command texture_source capture --output-path frame.png
+```
+
 ## Acknowledgement
 
 Inspired from [TestTools](https://github.com/keijiro/TestTools)

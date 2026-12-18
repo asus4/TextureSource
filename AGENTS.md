@@ -12,11 +12,18 @@ TextureSource gives one API for textures from a webcam, a video, an image or AR 
 
 ## Code
 
-- The package supports Unity 2020.3 and later.
+- The package supports Unity 6.3 and later.
 - Static fields need `[NoAutoStaticsCleanup]` or `[AutoStaticsCleanup]`.
-  `Runtime/LifecycleAttributes.cs` lets Unity versions before 6.5 compile them.
+  `Runtime/LifecycleAttributes.cs` lets Unity 6.3 and 6.4 compile them.
+- `Editor/TextureSourceCliCommands.cs` holds the `texture_source` commands. A version define compiles them only when `com.unity.pipeline` is installed.
 - The AR Foundation code compiles only with `com.unity.xr.arfoundation`. This project doesn't have it.
 - The AR Foundation files and `Utils.cs` use CRLF line endings. Keep them.
+
+## Drive the Editor
+
+- The project has the Pipeline package, so `unity command` works.
+- `SampleScene` uses `Assets/Samples/MultiTextureSource.asset` in the Editor.
+  Switch sources with `unity command texture_source select --index <n>`, and see the other commands with `unity command texture_source`.
 
 ## Webcam
 
