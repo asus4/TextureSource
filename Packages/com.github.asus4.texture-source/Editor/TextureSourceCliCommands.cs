@@ -34,7 +34,7 @@ namespace TextureSource.Editor
             return ExitCode.Success;
         }
 
-        [CliGroupCommand(Group, "Play the source at an index, or with a name. Also hides the image.", Effect = CommandEffect.Idempotent)]
+        [CliGroupCommand(Group, "Play the source at an index, or with a name. Also hides the image. Outside Play mode the choice is saved in the asset, and you can undo it.", Effect = CommandEffect.Idempotent)]
         internal static ExitCode Select(
             CommandContext cmd,
             [CliArg("index", "Index of the source, as 'list' shows it.")] int index = -1,
@@ -45,22 +45,30 @@ namespace TextureSource.Editor
             {
                 return failure;
             }
-            if (index < 0 && !string.IsNullOrEmpty(sourceName))
+            if (index < 0 && string.IsNullOrEmpty(sourceName))
+            {
+                cmd.Log.Error("Set 'index' or 'name'. Run 'list' to see the sources.");
+                return ExitCode.InvalidUsage;
+            }
+            if (index < 0)
             {
                 index = multiSource.Sources.ToList().FindIndex(s => s != null && s.name == sourceName);
             }
             if (index < 0 || index >= multiSource.Sources.Count || multiSource.Sources[index] == null)
             {
-                cmd.Log.Error($"No source matches index {index} or name '{sourceName}'. Run 'list' to see the sources.");
+                string target = string.IsNullOrEmpty(sourceName) ? $"index {index}" : $"name '{sourceName}'";
+                cmd.Log.Error($"No source with {target}. Run 'list' to see the sources.");
                 return ExitCode.InvalidUsage;
             }
-            multiSource.Select(index);
-            EditorUtility.SetDirty(multiSource);
+            using (new SaveOutsidePlayMode(multiSource, "Select Texture Source"))
+            {
+                multiSource.Select(index);
+            }
             cmd.Result.Write(Describe(multiSource));
             return ExitCode.Success;
         }
 
-        [CliGroupCommand(Group, "Play the next source.", Effect = CommandEffect.Additive)]
+        [CliGroupCommand(Group, "Play the next source. Outside Play mode the choice is saved in the asset, and you can undo it.", Effect = CommandEffect.Additive)]
         internal static ExitCode Next(
             CommandContext cmd,
             [CliArg("asset", AssetArg)] string asset = null)
@@ -69,8 +77,10 @@ namespace TextureSource.Editor
             {
                 return failure;
             }
-            multiSource.Next();
-            EditorUtility.SetDirty(multiSource);
+            using (new SaveOutsidePlayMode(multiSource, "Next Texture Source"))
+            {
+                multiSource.Next();
+            }
             cmd.Result.Write(Describe(multiSource));
             return ExitCode.Success;
         }
@@ -88,7 +98,7 @@ namespace TextureSource.Editor
             return ExitCode.Success;
         }
 
-        [CliGroupCommand(Group, "Change settings of the active source and restart it. Fields you leave out keep their values. Undoable.", Effect = CommandEffect.Idempotent)]
+        [CliGroupCommand(Group, "Change settings of the active source and restart it. Fields you leave out keep their values. Outside Play mode the change is saved in the source asset, and you can undo it.", Effect = CommandEffect.Idempotent)]
         internal static ExitCode SetSettings(
             CommandContext cmd,
             [CliArg("settings", "JSON object with the fields to change, as 'get_settings' shows them. For example: {\"resolution\":{\"x\":1280,\"y\":720}}", Required = true)] string settings,
@@ -116,10 +126,11 @@ namespace TextureSource.Editor
                 return ExitCode.InvalidUsage;
             }
 
-            Undo.RecordObject(source, "Set Texture Source Settings");
-            // EditorJsonUtility expects the fields under the same root key that ToJson writes
-            EditorJsonUtility.FromJsonOverwrite(new JObject { [rootKey] = changes }.ToString(), source);
-            EditorUtility.SetDirty(source);
+            using (new SaveOutsidePlayMode(source, "Set Texture Source Settings"))
+            {
+                // EditorJsonUtility expects the fields under the same root key that ToJson writes
+                EditorJsonUtility.FromJsonOverwrite(new JObject { [rootKey] = changes }.ToString(), source);
+            }
             multiSource.Restart();
             cmd.Result.Write(DescribeSettings(source));
             return ExitCode.Success;
@@ -266,6 +277,30 @@ namespace TextureSource.Editor
                 return false;
             }
             return true;
+        }
+
+        // Outside Play mode, record an undo step and save the change in the asset.
+        // In Play mode, keep the change in memory only, so the asset file doesn't change.
+        private readonly struct SaveOutsidePlayMode : System.IDisposable
+        {
+            private readonly Object target;
+
+            public SaveOutsidePlayMode(Object target, string undoName)
+            {
+                this.target = EditorApplication.isPlayingOrWillChangePlaymode ? null : target;
+                if (this.target != null)
+                {
+                    Undo.RecordObject(this.target, undoName);
+                }
+            }
+
+            public void Dispose()
+            {
+                if (target != null)
+                {
+                    EditorUtility.SetDirty(target);
+                }
+            }
         }
 
         // The serialized fields of a source, without Unity's own m_ fields

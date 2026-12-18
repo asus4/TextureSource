@@ -126,7 +126,7 @@ namespace TextureSource
                     Debug.LogError("No camera found.");
                     return;
                 }
-                Debug.LogError("No available camera found for the given priorities. Falling back to the default.");
+                Debug.LogWarning("No available camera found for the given priorities. Falling back to the default.");
             }
 
             // The camera list can change between Play mode sessions.

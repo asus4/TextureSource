@@ -61,8 +61,17 @@ namespace TextureSource
 
         public override void Start()
         {
+            if (isRunning)
+            {
+                return;
+            }
             isRunning = true;
-            if (image == null)
+            if (image != null)
+            {
+                // Send the image again, for example after Stop() and Start()
+                imageUpdated = true;
+            }
+            else
             {
                 StartActiveSource();
             }
@@ -76,9 +85,16 @@ namespace TextureSource
 
         public override void Next()
         {
-            if (Sources.Count > 0)
+            // Skip empty slots, such as a deleted source asset
+            int count = Sources.Count;
+            for (int i = 1; i <= count; i++)
             {
-                Select((activeIndex + 1) % Sources.Count);
+                int index = (activeIndex + i) % count;
+                if (IsValidIndex(index))
+                {
+                    Select(index);
+                    return;
+                }
             }
         }
 
@@ -144,6 +160,12 @@ namespace TextureSource
             }
         }
 
+        private void OnDisable()
+        {
+            // The asset is unloading: free the image
+            ClearImageTexture();
+        }
+
         private bool IsValidIndex(int index) => index >= 0 && index < Sources.Count && sources[index] != null;
 
         private void StartActiveSource()
@@ -154,13 +176,29 @@ namespace TextureSource
                 Debug.LogError($"{name}: no source at index {activeIndex}.", this);
                 return;
             }
-            if (source == this)
+            if (PlaysItself())
             {
-                Debug.LogError($"{name}: a source can't contain itself.", this);
+                Debug.LogError($"{name}: the active sources form a loop, for example A plays B and B plays A.", this);
                 return;
             }
             source.Start();
             runningSource = source;
+        }
+
+        // Follow the active source through nested MultiTextureSources and look for a loop
+        private bool PlaysItself()
+        {
+            var visited = new HashSet<MultiTextureSource> { this };
+            var source = ActiveSource;
+            while (source is MultiTextureSource multi)
+            {
+                if (!visited.Add(multi))
+                {
+                    return true;
+                }
+                source = multi.ActiveSource;
+            }
+            return false;
         }
 
         private void StopRunningSource()
