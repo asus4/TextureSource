@@ -63,6 +63,13 @@ Add the following setting to `Packages/manifest.json`
 }
 ```
 
+> [!NOTE]
+> By default, Unity 6.7 and later only allow packages from Unity, the Asset Store and your own organizations.
+> To install this package, open **Project Settings > Package Manager**, turn on **Advanced**, and select **Valid Signatures**.
+> See [package security settings](https://docs.unity.com/en-us/engine/6000.7/manual/packages-list/upm-signature-lp/upm-pkg-sec-settings).
+>
+> ![The Advanced checkbox in the Package Manager settings](https://github.com/user-attachments/assets/5d4c2d9b-d94c-4ec6-9ff8-3e8b8b6e7480)
+
 ## How To Use
 
 After installing the library, attach `VirtualTextureSource` to the GameObject.

@@ -1,11 +1,14 @@
 namespace TextureSource
 {
     using System;
+    using Unity.Scripting.LifecycleManagement;
     using UnityEngine;
 
     /// <summary>
     /// Transforms 2D texture with any arbitrary matrix
     /// </summary>
+    // The static fields are constants and a shader asset, so they can outlive Play mode.
+    [NoAutoStaticsCleanup]
     public class TextureTransformer : IDisposable
     {
         private static readonly int _InputTex = Shader.PropertyToID("_InputTex");

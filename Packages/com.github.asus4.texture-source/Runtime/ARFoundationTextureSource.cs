@@ -4,6 +4,7 @@ namespace TextureSource
 {
     using System;
     using System.Collections.Generic;
+    using Unity.Scripting.LifecycleManagement;
     using UnityEngine;
     using UnityEngine.XR.ARFoundation;
 
@@ -13,6 +14,7 @@ namespace TextureSource
     [CreateAssetMenu(menuName = "ScriptableObject/Texture Source/ARFoundation", fileName = "ARFoundationTextureSource")]
     public class ARFoundationTextureSource : BaseTextureSource
     {
+        [NoAutoStaticsCleanup]
         private static readonly int _DisplayTransformID = Shader.PropertyToID("_UnityDisplayTransform");
 
         private ARCameraManager cameraManager;
@@ -164,6 +166,7 @@ namespace TextureSource
                 if (texture != null)
                 {
                     texture.Release();
+                    Destroy(texture);
                 }
                 texture = new RenderTexture(width, height, depth, format);
                 texture.Create();
