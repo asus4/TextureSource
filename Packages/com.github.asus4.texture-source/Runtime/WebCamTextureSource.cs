@@ -32,7 +32,7 @@ namespace TextureSource
         };
 
         [SerializeField]
-        private Vector2Int resolution = new Vector2Int(1270, 720);
+        private Vector2Int resolution = new Vector2Int(1280, 720);
 
         [SerializeField]
         private int frameRate = 60;
@@ -120,10 +120,17 @@ namespace TextureSource
 
             if (devices.Length == 0)
             {
-                Debug.LogError("No available camera found for the given priorities. Falling back to the default.");
                 devices = WebCamTexture.devices;
+                if (devices.Length == 0)
+                {
+                    Debug.LogError("No camera found.");
+                    return;
+                }
+                Debug.LogWarning("No available camera found for the given priorities. Falling back to the default.");
             }
 
+            // The camera list can change between Play mode sessions.
+            currentIndex %= devices.Length;
             StartCamera(currentIndex);
         }
 
@@ -157,6 +164,10 @@ namespace TextureSource
 
         public override void Next()
         {
+            if (devices == null || devices.Length == 0)
+            {
+                return;
+            }
             currentIndex = (currentIndex + 1) % devices.Length;
             StartCamera(currentIndex);
         }

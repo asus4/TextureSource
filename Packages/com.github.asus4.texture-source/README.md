@@ -57,11 +57,18 @@ Add the following setting to `Packages/manifest.json`
     }
   ],
   "dependencies": {
-    "com.github.asus4.texture-source": "0.3.7",
+    "com.github.asus4.texture-source": "0.4.0",
     ...// other dependencies
   }
 }
 ```
+
+> [!NOTE]
+> By default, Unity 6.7 and later only allow packages from Unity, the Asset Store and your own organizations.
+> To install this package, open **Project Settings > Package Manager**, turn on **Advanced**, and select **Valid Signatures**.
+> See [package security settings](https://docs.unity.com/en-us/engine/6000.7/manual/packages-list/upm-signature-lp/upm-pkg-sec-settings).
+>
+> ![The Advanced checkbox in the Package Manager settings](https://github.com/user-attachments/assets/5d4c2d9b-d94c-4ec6-9ff8-3e8b8b6e7480)
 
 ## How To Use
 
@@ -100,6 +107,23 @@ Test with static images.
 Provides AR camera texture access. It supports both ARCore/ARKit.
 
 ![ar-foundation-texture-source](https://github.com/asus4/TextureSource/assets/357497/5ac82a8a-0554-41a2-b9ef-c03ebd60c6ff)
+
+### Multi Texture Source
+
+Switches between several sources. Call `Next()` or `Select(index)`, or show an image file with `ShowImage()`.
+
+With the [Unity Pipeline](https://docs.unity3d.com/Packages/com.unity.pipeline@latest) package (`com.unity.pipeline`), AI agents can control it from the command line:
+
+```bash
+unity command texture_source list                    # sources, the active one, and the texture size
+unity command texture_source select --index 1        # play another source
+unity command texture_source next
+unity command texture_source get_settings            # settings of the active source as JSON
+unity command texture_source set_settings --settings '{"resolution":{"x":640,"y":480}}'
+unity command texture_source show_image --path test.png
+unity command texture_source clear_image
+unity command texture_source capture --output-path frame.png
+```
 
 ## Acknowledgement
 
